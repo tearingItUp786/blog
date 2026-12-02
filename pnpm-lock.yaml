@@ -403,6 +403,9 @@ importers:
       '@eslint/compat':
         specifier: ^2.1.1
         version: 2.1.1(eslint@10.13.0(jiti@2.7.0)(supports-color@8.1.1))
+      '@mdx-js/mdx':
+        specifier: 3.1.0
+        version: 3.1.0(acorn@8.16.0)(supports-color@8.1.1)
       '@opencode/plugin':
         specifier: 2.0.26
         version: 2.0.26(@opentelemetry/semantic-conventions@1.40.0)(redis@6.0.0(@opentelemetry/api@1.9.1))(solid-js@1.9.12)(supports-color@8.1.1)
@@ -472,6 +475,9 @@ importers:
       react-router-devtools:
         specifier: ^6.2.3
         version: 6.2.3(@types/node@24.7.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.4.0(@types/node@24.7.0)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.21.0)(typescript@6.0.3)(yaml@2.9.0))(csstype@3.2.3)(esbuild@0.28.1)(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react-router@8.3.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)(solid-js@1.9.12)(supports-color@8.1.1)(tsx@4.21.0)(typescript@6.0.3)(yaml@2.9.0)
+      remark-frontmatter:
+        specifier: 5.0.0
+        version: 5.0.0(supports-color@8.1.1)
       rimraf:
         specifier: ^6.1.3
         version: 6.1.3

@@ -102,6 +102,10 @@ function withStagedRepository(
 		)
 		copyFileSync('vite.config.ts', path.join(directory, 'vite.config.ts'))
 		copyFileSync(
+			'other/format-mdx.ts',
+			path.join(directory, 'other/format-mdx.ts'),
+		)
+		copyFileSync(
 			'other/staged-lint.config.ts',
 			path.join(directory, 'other/staged-lint.config.ts'),
 		)
@@ -144,6 +148,39 @@ function withStagedRepository(
 }
 
 describe('real staged-file checks', () => {
+	it('formats staged MDX without staging private edits', () => {
+		withStagedRepository(({ directory, git, staged }) => {
+			const name = 'a spaced post.mdx'
+			writeFileSync(path.join(directory, name), '#   Heading\n')
+			git('add', '--', name)
+			writeFileSync(
+				path.join(directory, name),
+				'#   Heading\n\nPrivate draft\n',
+			)
+			const result = staged()
+			expect(result.status).toBe(0)
+			expect(git('show', `:${name}`)).toBe('# Heading\n')
+			expect(readFileSync(path.join(directory, name), 'utf8')).toContain(
+				'Private draft',
+			)
+		})
+	}, 30000)
+
+	it('rejects unsafe staged MDX and restores the original files', () => {
+		withStagedRepository(({ directory, git, staged }) => {
+			const source = '~~~js\nlet x=1\n~~~\n'
+			writeFileSync(path.join(directory, 'unsafe.mdx'), source)
+			git('add', '--', 'unsafe.mdx')
+			const result = staged()
+			expect(result.status).not.toBe(0)
+			expect(result.stdout + result.stderr).toContain('Unsafe MDX formatting')
+			expect(git('show', ':unsafe.mdx')).toBe(source)
+			expect(readFileSync(path.join(directory, 'unsafe.mdx'), 'utf8')).toBe(
+				source,
+			)
+		})
+	}, 30000)
+
 	it('allows test files to import other test helpers', () => {
 		withStagedRepository(({ directory, git, staged }) => {
 			mkdirSync(path.join(directory, 'tests'))

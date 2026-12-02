@@ -38,8 +38,8 @@ async function getTagPrompt() {
 	await loadPlopfile({
 		setHelper() {},
 		setPrompt() {},
-		setGenerator(_name, config) {
-			generator = config
+		setGenerator(name, config) {
+			if (name === 'til') generator = config
 		},
 	})
 

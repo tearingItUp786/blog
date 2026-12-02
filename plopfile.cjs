@@ -106,6 +106,7 @@ module.exports = async (plop) => {
 	plop.setPrompt('autocomplete', autocompletePrompt)
 	// JSON strings are valid YAML scalars and preserve punctuation and newlines.
 	plop.setHelper('yamlString', (value) => JSON.stringify(value))
+	plop.setHelper('isDefined', (value) => value !== undefined)
 	plop.setGenerator('til', {
 		description: 'Create a brand new TIL',
 		prompts: [
@@ -168,5 +169,63 @@ module.exports = async (plop) => {
 				templateFile: 'plop-templates/til.mdx.hbs',
 			},
 		],
+	})
+	plop.setGenerator('blog', {
+		description: 'Create a numbered blog draft with supplied MDX',
+		prompts: [
+			{ type: 'input', name: 'title', message: 'What is your blog title?' },
+			{
+				type: 'input',
+				name: 'date',
+				message: 'What is the date of this post?',
+				default: now,
+			},
+			{
+				type: 'input',
+				name: 'tag',
+				message: 'What tag is this post associated with?',
+			},
+			{
+				type: 'editor',
+				name: 'content',
+				message: 'Write your MDX body. Save and close the editor when done.',
+			},
+			{
+				type: 'confirm',
+				name: 'draft',
+				message: 'Keep this post as a draft?',
+				default: true,
+			},
+			...['description', 'subtitle', 'hero'].map((name) => ({
+				type: 'input',
+				name,
+				message: `Optional ${name} (leave blank to skip):`,
+				filter: (value) => value || undefined,
+			})),
+		],
+		actions: (answers) => {
+			const slug = plop.renderString('{{ dashCase title }}', answers)
+			if (!slug)
+				throw new Error('Invalid blog input: title must produce a slug')
+			const directory = path.join(plop.getDestBasePath(), 'content/blog')
+			const entries = fs.existsSync(directory)
+				? fs.readdirSync(directory, { withFileTypes: true })
+				: []
+			const numbers = entries
+				.filter((entry) => entry.isDirectory())
+				.map((entry) => Number(/^(\d+)-/.exec(entry.name)?.[1] || 0))
+			const number = String(Math.max(0, ...numbers) + 1).padStart(2, '0')
+			// Reserve this folder exclusively, including across concurrent processes.
+			fs.mkdirSync(directory, { recursive: true })
+			fs.mkdirSync(path.join(directory, `${number}-${slug}`))
+			return [
+				{
+					type: 'add',
+					path: `content/blog/${number}-${slug}/index.mdx`,
+					templateFile: 'plop-templates/blog.mdx.hbs',
+					data: { draft: true },
+				},
+			]
+		},
 	})
 }

@@ -161,6 +161,7 @@ abstractions.
 - Full format/lint/type gate: `pnpm check`
 - Typecheck: `pnpm typecheck`
 - Format: `pnpm format`
+- Safe MDX format: `pnpm format:mdx <file.mdx|folder>...`
 - Extra checks: `pnpm knip`
 - Diagram assets: `pnpm diagrams:check`
 
@@ -190,10 +191,36 @@ abstractions.
 - Swamp audit plugin: `pnpm test:single tests/smoke/swamp-audit-plugin.test.ts`
 - Hook/staging/CI policy:
   `pnpm test:single tests/smoke/developer-tooling.test.ts`
+- Safe MDX formatting: `pnpm test:single tests/smoke/format-mdx.test.ts` (full
+  suite: `pnpm test`)
 - Non-interactive Plop TIL generation:
   `pnpm test:single tests/smoke/create-til.test.ts`
+- Non-interactive Plop blog generation:
+  `pnpm test:single tests/smoke/create-blog.test.ts` (full suite: `pnpm test`)
 - Swamp TIL adapter (Deno, checked separately from app TypeScript):
   `~/.swamp/deno/deno test --no-config -A extensions/models/til_test.ts`
+- Swamp blog adapter:
+  `~/.swamp/deno/deno test --no-config -A extensions/models/blog_test.ts`
+- Full swamp adapter suite:
+  `~/.swamp/deno/deno test --no-config -A extensions/models/`
+
+### Safely formatting MDX
+
+- Use `pnpm format:mdx content/blog/21-my-experience-with-ai/index.mdx` or
+  supply one or more files/folders. No arguments never formats everything.
+- Add `--check` to verify without writing; exit code 1 means formatting is
+  needed or verification failed. Use `--all` explicitly to select all MDX under
+  `content/`.
+- The command formats in memory and compares parsed structure, text, JSX,
+  expressions and imports. Frontmatter and code/Mermaid fences must remain
+  byte-for-byte unchanged. It does not execute imports, expressions or embeds.
+- Prose is not rewrapped. Uncertain changes are rejected, including otherwise
+  harmless fence delimiter rewrites. A parse or safety failure leaves every
+  selected file unchanged; inspect the named file rather than bypass the guard.
+- This is a conservative syntax/content guard, not a guarantee about arbitrary
+  component behavior or every rendering plugin. Review the resulting diff.
+- General `pnpm format`/`vp check` skip MDX; staged MDX uses this same guard
+  through `vp staged`, preserving partially staged edits.
 
 ### Creating a TIL with swamp
 
@@ -213,6 +240,26 @@ abstractions.
 - Node and `pnpm install` are required. Existing posts are never overwritten.
 - The created path and inputs are recorded in the `post` data spec, instance
   `created`. No publishing, git commits, or content refresh is performed.
+
+### Creating a blog post with swamp
+
+- The `@tearingitup786/blog` model uses the `blog` generator in `plopfile.cjs`
+  and `plop-templates/blog.mdx.hbs`; do not duplicate the template.
+- Run `swamp model method run blog create --input '<JSON>' --json` with `title`,
+  `date` (`YYYY-MM-DD`), `tag`, and `content` in the JSON object. `content` is
+  the supplied MDX body, without frontmatter.
+- Optional fields: `description`, `subtitle`, `hero`, and `draft` (a boolean,
+  defaulting to `true`). Set `draft: false` only when requested.
+- The generator uses the next available number after the highest numbered blog
+  directory, e.g. `content/blog/21-your-title/index.mdx`. Existing posts are
+  never overwritten; repeating a title creates a new numbered post.
+- Preserve the supplied MDX, including imports, JSX, code fences, and wording.
+  Unlike the TIL model, this model does not append a source link.
+- If the `blog` instance is missing, create it with
+  `swamp model create @tearingitup786/blog blog --json`.
+- Node and `pnpm install` are required. The created path and inputs are recorded
+  in the `post` data spec, instance `created`. No publishing, git commits, or
+  content refresh is performed.
 
 ### Targeted command pattern
 

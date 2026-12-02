@@ -136,13 +136,7 @@ export const toolingConfig = {
 			functions: ['clsx', 'cn', 'cva'],
 			attributes: ['class', 'className', 'ngClass', '.*[cC]lassName'],
 		},
-		overrides: [
-			{ files: ['**/package.json'], options: { useTabs: false } },
-			{
-				files: ['**/*.mdx'],
-				options: { proseWrap: 'preserve', htmlWhitespaceSensitivity: 'ignore' },
-			},
-		],
+		overrides: [{ files: ['**/package.json'], options: { useTabs: false } }],
 		ignorePatterns: [
 			'.vscode/',
 			'.DS_Store',
@@ -162,6 +156,7 @@ export const toolingConfig = {
 			'/playwright/.cache/',
 			'pnpm-lock.yaml',
 			'**/mermaid-*.svg',
+			'**/*.mdx',
 		],
 	},
 	staged: {
@@ -169,8 +164,8 @@ export const toolingConfig = {
 			'vp fmt',
 			'vp lint --config other/staged-lint.config.ts --no-error-on-unmatched-pattern',
 		],
-		'*.{json,jsonc,yml,yaml,css,less,scss,md,mdx,gql,graphql,html,vue}':
-			'vp fmt',
+		'*.mdx': 'tsx other/format-mdx.ts',
+		'*.{json,jsonc,yml,yaml,css,less,scss,md,gql,graphql,html,vue}': 'vp fmt',
 	},
 	ssr: { noExternal: ['remix-utils'] },
 	plugins: lazyPlugins(() => [

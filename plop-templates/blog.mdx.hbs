@@ -1,0 +1,17 @@
+---
+title: {{{ yamlString title }}}
+date: {{{ date }}}
+tag: {{{ yamlString tag }}}
+draft: {{ draft }}
+{{#if (isDefined description)}}
+description: {{{ yamlString description }}}
+{{/if}}
+{{#if (isDefined subtitle)}}
+subtitle: {{{ yamlString subtitle }}}
+{{/if}}
+{{#if (isDefined hero)}}
+hero: {{{ yamlString hero }}}
+{{/if}}
+---
+
+{{{ content }}}

@@ -330,7 +330,16 @@ export function parseGeneratedSvg(
 	)
 
 	function cloneNode(node: ElementContent): ElementContent {
-		if (node.type !== 'element') return { type: node.type, value: node.value }
+		if (
+			node.type === 'text' ||
+			node.type === 'comment' ||
+			node.type === 'raw'
+		) {
+			return { type: node.type, value: node.value }
+		}
+		if (node.type !== 'element') {
+			throw new Error(`Unexpected validated SVG node: ${node.type}`)
+		}
 
 		const properties: Properties = {}
 		for (const [property, value] of Object.entries(node.properties)) {
