@@ -6,7 +6,7 @@ allowBuilds:
   protobufjs: true
   unrs-resolver: true
 overrides:
-  protobufjs: 8.6.6
+  protobufjs: 8.8.0
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
 catalog:
